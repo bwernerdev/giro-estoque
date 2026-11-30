@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giro de Estoque: endereço novo</title>
+<meta name="robots" content="noindex">
+<noscript><meta http-equiv="refresh" content="0; url=https://controladoria-cds.github.io/giro-estoque/"></noscript>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 34rem; margin: 15vh auto; padding: 0 1rem; color: #1a1a1a; }
+  a { color: #0b5cad; }
+  @media (prefers-color-scheme: dark) { body { background: #16181c; color: #e8e8e8; } a { color: #7db4f0; } }
+</style>
+</head>
+<body>
+<h1>Este endereço mudou</h1>
+<p>O Giro de Estoque agora fica em <a id="novo" href="https://controladoria-cds.github.io/giro-estoque/">controladoria-cds.github.io/giro-estoque</a>. Você está sendo levado para lá.</p>
+<p>Seus dados salvos aqui continuam neste navegador. No endereço novo, use <strong>Trazer dados do endereço antigo</strong> (menu ⋯).</p>
+<script>
+  // Mantém o caminho, a busca e o hash. Funciona também como 404.html (qualquer subcaminho).
+  var base = "/giro-estoque/";
+  var p = location.pathname;
+  var resto = p.indexOf(base) === 0 ? p.slice(base.length) : "";
+  if (resto === "index.html") resto = "";
+  var alvo = "https://controladoria-cds.github.io/giro-estoque/" + resto + location.search + location.hash;
+  document.getElementById("novo").href = alvo;
+  location.replace(alvo);
+</script>
+</body>
+</html>

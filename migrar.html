@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enviando dados</title>
+<meta name="robots" content="noindex">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem 1rem; color: #1a1a1a; }
+  @media (prefers-color-scheme: dark) { body { background: #16181c; color: #e8e8e8; } }
+</style>
+</head>
+<body>
+<p id="msg">Enviando seus dados para o endereço novo…</p>
+<script>
+  // Lê só as chaves do giro-estoque (a origem github.io é dividida com outros projetos)
+  // e manda por postMessage ao endereço novo; o targetOrigin impede outro site de receber.
+  var NOVO = "https://controladoria-cds.github.io";
+  var CHAVES = ["giro-estoque-theme", "giro-estoque-summary", "controle-estoque-density",
+                "controle-estoque-group", "controle-estoque-rows", "controle-estoque-filters"];
+  var msg = document.getElementById("msg");
+
+  function lerBanco() {
+    return new Promise(function (resolve) {
+      if (!window.indexedDB || !indexedDB.databases) { resolve({}); return; }
+      indexedDB.databases().then(function (lista) {
+        if (!lista.some(function (b) { return b.name === "giro-estoque"; })) { resolve({}); return; }
+        var req = indexedDB.open("giro-estoque");
+        req.onerror = function () { resolve({}); };
+        req.onsuccess = function () {
+          var db = req.result, saida = {};
+          if (!db.objectStoreNames.contains("importacao")) { db.close(); resolve({}); return; }
+          var cur = db.transaction("importacao", "readonly").objectStore("importacao").openCursor();
+          cur.onsuccess = function () {
+            var c = cur.result;
+            if (c) { saida[c.key] = c.value; c.continue(); }
+            else { db.close(); resolve(saida); }
+          };
+          cur.onerror = function () { db.close(); resolve({}); };
+        };
+      }, function () { resolve({}); });
+    });
+  }
+
+  if (!window.opener) {
+    msg.textContent = "Abra o Giro de Estoque no endereço novo e use “Trazer dados do endereço antigo”.";
+  } else {
+    lerBanco().then(function (banco) {
+      var local = {};
+      CHAVES.forEach(function (k) {
+        try { var v = localStorage.getItem(k); if (v !== null) local[k] = v; } catch (e) {}
+      });
+      window.opener.postMessage({ tipo: "giro-estoque:dados", banco: banco, local: local }, NOVO);
+      msg.textContent = "Enviado. Esta janela vai fechar.";
+      setTimeout(function () { window.close(); }, 800);
+    });
+  }
+</script>
+</body>
+</html>
