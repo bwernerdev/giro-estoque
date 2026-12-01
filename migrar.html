@@ -50,9 +50,10 @@
       CHAVES.forEach(function (k) {
         try { var v = localStorage.getItem(k); if (v !== null) local[k] = v; } catch (e) {}
       });
-      window.opener.postMessage({ tipo: "giro-estoque:dados", banco: banco, local: local }, NOVO);
-      msg.textContent = "Enviado. Esta janela vai fechar.";
-      setTimeout(function () { window.close(); }, 800);
+      try {
+        window.opener.postMessage({ tipo: "giro-estoque:dados", banco: banco, local: local }, NOVO);
+        msg.textContent = "Enviado. Pode fechar esta janela.";
+      } catch (e) { msg.textContent = "Erro ao enviar: " + e; }
     });
   }
 </script>
